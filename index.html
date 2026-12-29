@@ -865,7 +865,8 @@ body:has(#lobby:not([hidden])) .tools{pointer-events:auto}
 .setup-footer .arcade-button{flex:none;min-height:clamp(41px,6.4vh,56px);margin-left:auto;font-size:clamp(15px,2.9vh,21px)}
 .setup-footer .play-icon{border-width:5px;border-left-width:8px;border-right:0}
 .setup-screen .roster-card{grid-template-columns:1fr;justify-items:center;text-align:center;padding:8px 6px 11px;gap:0}
-.setup-screen .roster-card img{width:min(100%,150px);height:clamp(60px,19vh,138px)}
+.setup-screen .roster-card img{width:min(100%,150px);height:clamp(55px,15vh,119px)}
+.fighter-move{margin:9px 1px 0;color:#ffd18d;font-size:12px;font-weight:800}
 .setup-screen .arena-card img{aspect-ratio:2.15}
 .setup-screen .select-options{flex-wrap:wrap}
 @media(max-width:660px) and (orientation:portrait){
@@ -877,10 +878,12 @@ body:has(#lobby:not([hidden])) .tools{pointer-events:auto}
   .hero-sub{margin:9px 0 16px}
   .arcade-button{min-height:clamp(41px,7.3dvh,56px);font-size:clamp(15px,3.1vh,22px)}
   .arcade-primary{min-height:clamp(47px,8.8dvh,68px)}
-  .arena-cards,.setup-screen .roster{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .setup-screen .roster-card img{height:clamp(37px,10.6vh,94px)}
-  .setup-screen .roster-card{min-height:0;padding:4px 5px 7px}
-  .setup-screen .roster-card small{font-size:10px;margin-top:2px}
+  .arena-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .setup-screen .roster{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .setup-screen .roster-card img{height:clamp(40px,11vh,76px)}
+  .setup-screen .roster-card{min-height:0;padding:8px 2px 7px}
+  .setup-screen .roster-card strong{font-size:clamp(11px,3.05vw,15px);white-space:normal}
+  .setup-screen .roster-card small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .setup-screen .arena-card img{max-height:13.6vh}
 }
 @media(max-height:525px) and (orientation:landscape){
@@ -893,8 +896,29 @@ body:has(#lobby:not([hidden])) .tools{pointer-events:auto}
   .setup-screen .arena-card img{max-height:22vh}
   .setup-screen .roster-card{padding:3px 4px 6px}
   .setup-screen .roster-card img{height:clamp(38px,16vh,83px)}
+  .setup-screen .roster-card strong{font-size:13px}
+  .setup-screen .roster-card small{font-size:9px;margin-top:1px}
+  #fighterScreen .roster{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #fighterScreen .roster-card{
+    grid-template-columns:minmax(35px,37%) minmax(0,1fr);justify-items:start;
+    min-height:0;gap:4px;padding:4px 5px;text-align:left;
+  }
+  #fighterScreen .roster-card img{width:100%;height:clamp(36px,13vh,62px)}
+  #fighterScreen .select-options{margin-block:7px}
+  .fighter-move{margin-top:4px}
   .setup-heading .action,.difficulty .mode{min-height:31px}
   .setup-footer{margin-top:8px}
+}
+@media(max-height:420px) and (orientation:landscape){
+  #fighterScreen .setup-panel{padding:8px 12px}
+  #fighterScreen .setup-heading h2{font-size:22px}
+  #fighterScreen .setup-heading .setup-mode{display:none}
+  #fighterScreen .setup-heading > div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  #fighterScreen #selectionHint{margin:0}
+  #fighterScreen .select-options{margin-block:4px}
+  #fighterScreen .roster-card img{height:clamp(28px,11vh,48px)}
+  #fighterScreen .setup-footer{margin-top:5px}
+  #fighterScreen .setup-footer .arcade-button{min-height:36px}
 }
 @media(prefers-reduced-motion:reduce){.lobby-embers{display:none}}
 </style>
@@ -950,6 +974,7 @@ body:has(#lobby:not([hidden])) .tools{pointer-events:auto}
           </div>
         </div>
         <div id="roster" class="roster" role="group" aria-label="美食选手"></div>
+        <p id="fighterMove" class="fighter-move" aria-live="polite"></p>
         <div class="setup-footer">
           <p class="difficulty-hint" id="difficultyHint"></p>
           <p class="mobile-duo" id="duoHint" hidden>本地双人模式需要键盘。</p>
@@ -1544,7 +1569,11 @@ function createCombatEffects(host, projectPoint, reducedMotion) {
     bao:   {color:"#adede9", light:"#fff7dc", life:.75, count:17, speed:3.3, shape:"smoke", ring:2.75, echoes:2},
     jiao:  {color:"#ffad26", light:"#fff0a7", life:.52, count:20, speed:5, shape:"spark", arcs:2},
     tang:  {color:"#ff4660", light:"#ffe5be", life:.67, count:18, speed:4.4, shape:"shard", arcs:3, ring:2.5},
-    rou:   {color:"#ed8645", light:"#ffdaa0", life:.62, count:18, speed:4.7, shape:"crumb", ring:2.12, echoes:1}
+    rou:   {color:"#ed8645", light:"#ffdaa0", life:.62, count:18, speed:4.7, shape:"crumb", ring:2.12, echoes:1},
+    jian:  {color:"#ffac46", light:"#fff0bf", life:.59, count:23, speed:5.2, shape:"shard", arcs:3, directional:true},
+    dou:   {color:"#d45540", light:"#ffd377", life:.70, count:20, speed:4.9, shape:"crumb", ring:2.42, echoes:2},
+    mian:  {color:"#eeb66a", light:"#fff0a8", life:.56, count:16, speed:4.6, shape:"crumb", ribbon:"whip", directional:true},
+    chuan: {color:"#fc5330", light:"#ffe198", life:.58, count:25, speed:6.8, shape:"spark", ribbon:"thrust", directional:true}
   };
   const effects = [];
   const maxEffects = 22;
@@ -1577,7 +1606,7 @@ function createCombatEffects(host, projectPoint, reducedMotion) {
     const style=styles[kind];
     if(effects.length===maxEffects) effects.shift();
     const count=reducedMotion?Math.ceil(style.count*.35):style.count;
-    const directional=kind==="jiao"||kind==="rou"||kind==="dash"||kind==="swing";
+    const directional=style.directional||kind==="jiao"||kind==="rou"||kind==="dash"||kind==="swing";
     const grains=Array.from({length:count},(_,index)=>{
       const heading=directional?angle+(Math.random()-.5)*1.9:Math.random()*Math.PI*2;
       const speed=style.speed*(.38+Math.random()*.72);
@@ -1636,6 +1665,33 @@ function createCombatEffects(host, projectPoint, reducedMotion) {
       ctx.globalAlpha=fade;
       ctx.strokeStyle=fx.style.light;
       ctx.lineWidth=units*(orbit?.025:.043);
+      ctx.stroke();
+    }
+  }
+  function ribbon(fx,progress) {
+    const whip=fx.style.ribbon==="whip";
+    const reach=.38+3.0*Math.sin(Math.min(1,progress*3)*Math.PI/2);
+    const forwardX=Math.sin(fx.angle),forwardZ=Math.cos(fx.angle);
+    const spread=whip?1.0:.28;
+    const fade=Math.min(1,.3+progress*15)*(1-progress);
+    ctx.lineCap="round";
+    for(let strand=-1;strand<=1;strand++){
+      ctx.beginPath();
+      for(let i=0;i<=14;i++){
+        const t=i/14,distance=t*reach;
+        const side=spread*(Math.sin(t*5-progress*6)*t*.65+strand*Math.sin(t*Math.PI)*.33);
+        const lift=.54+Math.sin(t*Math.PI)*(.35+(whip?.25:0));
+        projectPoint(fx.x+forwardX*distance+forwardZ*side,fx.y+lift,fx.z+forwardZ*distance-forwardX*side,point);
+        if(i===0) ctx.moveTo(point.x,point.y);
+        else ctx.lineTo(point.x,point.y);
+      }
+      ctx.globalAlpha=fade*.8;
+      ctx.strokeStyle=fx.style.color;
+      ctx.lineWidth=units*(strand===0?.087:.044);
+      ctx.stroke();
+      ctx.globalAlpha=fade;
+      ctx.strokeStyle=fx.style.light;
+      ctx.lineWidth=units*.021;
       ctx.stroke();
     }
   }
@@ -1729,6 +1785,7 @@ function createCombatEffects(host, projectPoint, reducedMotion) {
       if(fx.style.ring) ring(fx,fx.age,fx.style.ring);
       for(let i=0;i<(fx.style.echoes||0);i++) ring(fx,fx.age,fx.style.ring*(.90-i*.19),.08+i*.08);
       if(fx.style.arcs) slash(fx,progress*(reducedMotion?.65:1));
+      if(fx.style.ribbon) ribbon(fx,progress);
       particles(fx,progress);
       if(fx.style.rays) impact(fx,progress);
       if(fx.heat>0) heatLabel(fx,progress);
@@ -2125,10 +2182,14 @@ function createThemedArena(theme,tools) {
 </script>
 <script>/* The geometry is authored in plate units. Every fighter faces local +Z. */
 const FOODS = [
-  {id:"bao", name:"小笼包", origin:"江南 · 均衡", move:"蒸汽震地", tint:"#67382b", power:1, speed:1, weight:1, special:[2.65,25,1.15,0]},
+  {id:"bao", name:"小笼包", origin:"江南 · 均衡", move:"蒸汽震地", tint:"#67382b", power:1, speed:1, weight:1, circular:true, special:[2.65,25,1.15,0]},
   {id:"jiao", name:"煎饺", origin:"北方 · 迅捷", move:"金边飞踢", tint:"#63492a", power:.96, speed:1.12, weight:.92, special:[2,22,1.30,6.2]},
-  {id:"tang", name:"糖葫芦", origin:"北京 · 长手", move:"冰糖旋风", tint:"#612d33", power:.9, speed:1.07, weight:.88, reach:.28, special:[3.2,20,1.04,0]},
-  {id:"rou", name:"肉夹馍", origin:"陕西 · 重装", move:"脆馍铁靠", tint:"#664026", power:1.17, speed:.9, weight:1.2, special:[2.15,30,1.4,4.3]}
+  {id:"tang", name:"糖葫芦", origin:"北京 · 长手", move:"冰糖旋风", tint:"#612d33", power:.9, speed:1.07, weight:.88, reach:.28, circular:true, special:[3.2,20,1.04,0]},
+  {id:"rou", name:"肉夹馍", origin:"陕西 · 重装", move:"脆馍铁靠", tint:"#664026", power:1.17, speed:.9, weight:1.2, special:[2.15,30,1.4,4.3]},
+  {id:"jian", name:"煎饼果子", origin:"天津 · 突袭", move:"薄脆翻卷", tint:"#754329", power:.94, speed:1.14, weight:.86, special:[2.48,21,1.13,5.1]},
+  {id:"dou", name:"臭豆腐", origin:"长沙 · 重装", move:"辣卤震盘", tint:"#55343a", power:1.15, speed:.86, weight:1.24, circular:true, special:[2.30,24,1.36,0]},
+  {id:"mian", name:"热干面", origin:"武汉 · 控距", move:"芝麻甩面", tint:"#536147", power:.91, speed:1.03, weight:.98, reach:.12, special:[3.18,24,1.07,0, .63]},
+  {id:"chuan", name:"新疆烤串", origin:"新疆 · 长手", move:"炭火突刺", tint:"#733529", power:1.02, speed:1.06, weight:.91, reach:.34, special:[3.35,22,1.17,3.3,.49]}
 ];
 const SIDE_COLORS = [0xff694e,0x59e0ce];
 const RADIUS = 5.15;
@@ -2521,7 +2582,103 @@ function createWorld(host) {
     }
     return {y:1.06,z:.613,eyes:.24,width:.9,height:1.46,limb:doughShade};
   }
-  const modelers = {bao,jiao,tang,rou};
+  const scallion=matte(0x5d9839,.58);
+  const toasted=matte(0xa75b30,.56);
+  const sesame=matte(0xffe0a4,.65);
+  const chili=matte(0xe04128,.32);
+
+  function roundedSlab(group,material,width,height,depth,x,y,z,bevel) {
+    const shape=new T.Shape();
+    shape.moveTo(-width/2,-height/2);
+    shape.lineTo(width/2,-height/2);
+    shape.lineTo(width/2,height/2);
+    shape.lineTo(-width/2,height/2);
+    shape.closePath();
+    const geometry=new T.ExtrudeGeometry(shape,{depth:depth-2*bevel,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelSegments:3});
+    geometry.translate(0,0,-(depth-2*bevel)/2);
+    return mesh(group,geometry,material,x,y,z);
+  }
+  function jian(group,rand) {
+    const wrapper=roundedSlab(group,golden,1.19,.94,.65,0,.89,-.02,.16);
+    wrapper.rotation.z=-.13;
+    const crust=roundedSlab(group,toasted,.98,.42,.56,.11,1.43,-.06,.092);
+    crust.rotation.z=-.17;
+    const fold=roundedSlab(group,doughShade,1.23,.17,.60,-.035,.49,.07,.087);
+    fold.rotation.z=-.13;
+    for(let i=0;i<22;i++){
+      const x=.94*(rand()-.5),y=.61+rand()*.64;
+      orb(group,i%3?doughShade:toasted,x,y,.305,.027+rand()*.036,.012+rand()*.02,.014).rotation.z=-.13;
+    }
+    for(let i=0;i<13;i++){
+      const fleck=box(group,i%3?scallion:chili,-.49+i*.084,1.38+(rand()-.5)*.16,.24,.11,.035,.065);
+      fleck.rotation.z=rand()*TAU;
+    }
+    return {y:.99,z:.323,eyes:.235,width:.72,height:1.83,limb:doughShade};
+  }
+  function dou(group,rand) {
+    const crust=matte(0x34272c,.91);
+    const edge=matte(0x63432f,.83);
+    const flesh=matte(0xe6b36c,.85);
+    const body=roundedSlab(group,crust,1.19,.91,1.07,0,.78,0,.12);
+    body.rotation.z=.05;
+    const cut=roundedSlab(group,edge,1.04,.16,.90,-.04,1.28,0,.065);
+    cut.rotation.z=.05;
+    roundedSlab(group,flesh,.78,.065,.62,-.05,1.385,-.02,.03);
+    for(let i=0;i<32;i++){
+      const x=(rand()-.5)*1.13,y=.40+rand()*.77;
+      orb(group,i%2?edge:crust,x,y,.54,.022+rand()*.04,.018+rand()*.027,.019);
+    }
+    for(let i=0;i<24;i++){
+      const cube=box(group,i%3?scallion:chili,(rand()-.54)*.91,1.43+rand()*.065,(rand()-.5)*.73,.09,.042,.075);
+      cube.rotation.y=rand()*TAU;
+    }
+    return {y:.91,z:.55,eyes:.239,width:.77,height:1.62,limb:edge,faceInk:sesame};
+  }
+  function mian(group,rand) {
+    const porcelain=matte(0xf0cba4,.29);
+    const rim=matte(0x3a7465,.29);
+    const noodles=[doughShade,golden,toasted,matte(0xc48b48,.6)];
+    const profile=[[0,.27],[.34,.27],[.47,.32],[.59,.46],[.75,.63],[.86,.91],[.86,.98],[.83,1.01],[.78,1],[.73,.89],[.62,.64],[.42,.41],[0,.39]];
+    mesh(group,new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),48),porcelain,0,0,0);
+    torus(group,.831,.034,rim,0,.964,0);
+    torus(group,.383,.028,rim,0,.322,0);
+    orb(group,noodles[0],0,1,0,.76,.23,.77);
+    for(let i=0;i<9;i++){
+      const path=Array.from({length:10},(_,j)=>{
+        const a=j*.56+i*2.4,r=.72-j*.051;
+        return [Math.cos(a)*r,1.04+j*.022+(rand()-.5)*.085,Math.sin(a)*r];
+      });
+      curveTube(group,path,.032,noodles[i%noodles.length]);
+    }
+    for(let i=0;i<21;i++){
+      const a=rand()*TAU,r=Math.sqrt(rand())*.51;
+      const fleck=orb(group,i%3?scallion:sesame,Math.cos(a)*r,1.208+rand()*.035,Math.sin(a)*r,.029,.014,.045);
+      fleck.rotation.y=a;
+    }
+    for(const x of [.41,.55]){
+      const chop=mesh(group,new T.CylinderGeometry(.026,.042,1.12,10),toasted,x,1.41,-.30);
+      chop.rotation.z=-.52;
+      chop.rotation.x=-.29;
+    }
+    return {y:.755,z:.79,eyes:.208,width:.75,height:2.01,limb:porcelain};
+  }
+  function chuan(group,rand) {
+    const char=matte(0x492a22,.8);
+    const meat=[matte(0xae552f,.44),matte(0xc97949,.43),matte(0x9f4328,.45)];
+    const stick=mesh(group,new T.CylinderGeometry(.029,.051,2.31,12),doughShade,.016,1.17,-.04);
+    stick.rotation.z=-.22;
+    const chunks=[[-.12,.49,.39],[0,1.03,.46],[.109,1.58,.37]];
+    chunks.forEach(([x,y,half],index)=>{
+      const bite=roundedSlab(group,meat[index],half*1.73,.37,.71,x,y,0,.085);
+      bite.rotation.z=index%2?.115:-.11;
+      for(let i=0;i<16;i++){
+        const u=(rand()-.5)*half*1.6,v=(rand()-.5)*.32;
+        orb(group,i%5===0?sesame:i%3?char:chili,x+u,y+v,.358,.015+rand()*.024,.013,.012);
+      }
+    });
+    return {y:1.10,z:.366,eyes:.188,width:.53,height:2.31,limb:meat[1]};
+  }
+  const modelers = {bao,jiao,tang,rou,jian,dou,mian,chuan};
   function face(group,shape) {
     const eyes=[];
     for(const side of [-1,1]){
@@ -2531,10 +2688,10 @@ function createWorld(host) {
       orb(eye,eyeWhite,0,0,0,.152,.172,.098);
       orb(eye,eyeBlack,pupilX-x,-.012,.078,.080,.102,.051);
       orb(eye,glow(0xfff5df),.041,.036,.121,.027,.027,.012);
-      const brow=orb(group,dark,x,shape.y+.205,shape.z+.022,.15,.032,.047);
+      const brow=orb(group,shape.faceInk||dark,x,shape.y+.205,shape.z+.022,.15,.032,.047);
       brow.rotation.z=side*.26;
     }
-    curveTube(group,[[-.11,shape.y-.21,shape.z+.025],[0,shape.y-.255,shape.z+.04],[.115,shape.y-.214,shape.z+.025]],.023,dark);
+    curveTube(group,[[-.11,shape.y-.21,shape.z+.025],[0,shape.y-.255,shape.z+.04],[.115,shape.y-.214,shape.z+.025]],.023,shape.faceInk||dark);
     return eyes;
   }
   function fighter(food,index) {
@@ -2543,6 +2700,7 @@ function createWorld(host) {
     root.add(pivot);
     const shape = modelers[food.id](pivot,rng(672+index));
     batchMeshes(pivot,ball,item=>item.scale.y<.125);
+    batchMeshes(pivot,cube,()=>true);
     const eyes = face(pivot,shape);
     const arms = [];
     const legs = [];
@@ -2576,7 +2734,7 @@ function createWorld(host) {
   lighting(portraitScene);
   const portraitCamera=new T.OrthographicCamera(-1.5,1.5,1.28,-1.28,.05,20);
   portraitCamera.position.set(1.3,2.12,6);
-  portraitCamera.lookAt(0,.95,0);
+  portraitCamera.lookAt(0,1.11,0);
   function portraits() {
     renderer.setPixelRatio(1);
     renderer.setSize(186,156,false);
@@ -2615,7 +2773,7 @@ function createWorld(host) {
     point.y=(1-vec.y)*height/2;
   }
   const effects=createCombatEffects(host,projectPoint,softMotion);
-  const shakeByEffect={jab:.07,heavy:.17,parry:.13,ko:.27,bao:.13,rou:.17};
+  const shakeByEffect={jab:.07,heavy:.17,parry:.13,ko:.27,bao:.13,rou:.17,dou:.18,chuan:.10};
   let screenShake=0;
   function effect(kind,x,y,z,options) {
     effects.emit(kind,x,y,z,options);
@@ -2804,8 +2962,10 @@ function beginnerMatch() {
 }
 function renderChoices() {
   const labels=teamLabels();
+  const currentFood=FOODS[choice[selectedSide]];
   setText($("modeLabel"),modeLabels[mode]);
   setText($("selectionHint"),FOODS[choice[0]].name+" 对阵 "+FOODS[choice[1]].name);
+  setText($("fighterMove"),currentFood.name+" · "+currentFood.move);
   setText(document.querySelector('[data-side="0"] span'),labels[0]);
   setText(document.querySelector('[data-side="0"] b'),mode==="watch"?"电脑一":"玩家一");
   setText($("sideBadge"),labels[1]);
@@ -3307,10 +3467,11 @@ function pendingHit(p,rival) {
   }
   if(a.spent||a.age<a.windup||a.age>a.windup+.14||rival.respawn>0||rival.invulnerable>0) return null;
   const dx=rival.x-p.x,dz=rival.z-p.z,distance=Math.hypot(dx,dz);
-  const circular=a.kind==="special"&&(p.food.id==="bao"||p.food.id==="tang");
+  const circular=a.kind==="special"&&p.food.circular;
   if(distance>a.range||Math.abs(rival.y-p.y)>(circular?1.55:1.03)) return null;
   const dot=(dx*Math.sin(a.angle)+dz*Math.cos(a.angle))/Math.max(.01,distance);
-  if(!circular&&distance>.78&&dot<.1) return null;
+  const cone=a.kind==="special"?(p.food.special[4]??.1):.1;
+  if(!circular&&distance>.78&&dot<cone) return null;
   a.spent=true;
   return {a,p,rival,dx,dz,distance,guard:rival.guard,perfect:rival.perfectGuard>0};
 }
