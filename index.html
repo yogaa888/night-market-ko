@@ -824,6 +824,7 @@ body:has(#lobby:not([hidden])) .tools{pointer-events:auto}
   min-height:clamp(47px,8.8dvh,81px);
 }
 .arcade-menu .arcade-primary{grid-column:1/-1;justify-content:space-between;padding-inline:clamp(13px,2.1vw,27px)}
+.arcade-menu #menuHelp{grid-column:1/-1}
 .arcade-menu .arcade-primary strong{font-size:clamp(22px,4.1vh,39px);font-weight:1000}
 .arcade-menu .arcade-primary span{font-family:var(--body);font-size:clamp(11px,1.7vh,15px);font-weight:800;white-space:nowrap}
 .arcade-menu .arcade-primary b{padding-left:.28em;font-size:1.6em;line-height:.6;vertical-align:-.05em}
@@ -948,7 +949,6 @@ body:has(#lobby:not([hidden])) .tools{pointer-events:auto}
           <button id="play" class="arcade-button arcade-primary" type="button" data-menu-mode="solo"><strong>单人开打</strong><span>挑战电脑 <b aria-hidden="true">›</b></span></button>
           <button class="arcade-button" type="button" data-menu-mode="duo">本地双人</button>
           <button class="arcade-button" type="button" data-menu-mode="watch">电脑观战</button>
-          <button class="arcade-button" type="button" id="chooseArena">选择擂台</button>
           <button class="arcade-button" type="button" id="menuHelp">玩法说明</button>
         </div>
       </div>
@@ -986,7 +986,7 @@ body:has(#lobby:not([hidden])) .tools{pointer-events:auto}
       <div class="setup-panel">
         <div class="setup-heading">
           <div><p class="setup-mode" id="arenaMode"></p><h2 id="arenaTitle" tabindex="-1">选择擂台</h2></div>
-          <button class="action minor" type="button" data-screen-back id="arenaBack">← 选手</button>
+          <button class="action minor" type="button" data-screen-back>← 选手</button>
         </div>
         <div id="arenaCards" class="arena-cards" role="group" aria-label="选择对战场地"></div>
         <div class="setup-footer">
@@ -2867,7 +2867,6 @@ const choice = [0,1];
 let selectedSide = 0;
 let mode = "solo";
 const modeLabels = {solo:"单人对战",duo:"本地双人",watch:"电脑观战"};
-let arenaOnly = false;
 const difficulties={
   easy:{name:"入门",hint:"电脑出招较慢，玩家走到盘沿会自动刹车。",thinkDelay:.56,thinkJitter:.48,pace:.61,strafe:.14,guardChance:.13,smashChance:.14,hitChance:.72,dashChance:0},
   normal:{name:"标准",hint:"电脑会主动进攻，也会格挡和蓄力重击。",thinkDelay:.205,thinkJitter:.20,pace:1,strafe:.39,guardChance:.61,smashChance:.28,hitChance:.94,dashChance:.33},
@@ -2925,7 +2924,7 @@ let previewQueued=false;
 function renderArenas() {
   arenaButtons.forEach((button,index)=>setPressed(button,ARENAS[index]===selectedArena));
   setText($("arenaHint"),selectedArena.name+" · "+selectedArena.description);
-  $("playArena").setAttribute("aria-label",arenaOnly?"确认擂台 "+selectedArena.name:"在"+selectedArena.name+"开打");
+  $("playArena").setAttribute("aria-label","在"+selectedArena.name+"开打");
 }
 function queueArenaPreviews() {
   if(previewQueued||!world||nextArenaPreview>=ARENAS.length) return;
@@ -3153,9 +3152,7 @@ function showLobby(screen) {
     ensureWorld();
   }
   if(screen==="arena") {
-    setText($("arenaMode"),arenaOnly?"":"选择选手 › "+modeLabels[mode]);
-    setText($("arenaBack"),arenaOnly?"← 主菜单":"← 选手");
-    setText($("playArena"),arenaOnly?"确认擂台":"开打");
+    setText($("arenaMode"),"选择选手 › "+modeLabels[mode]);
     renderArenas();
     if(ensureWorld()) queueArenaPreviews();
   }
@@ -3163,7 +3160,7 @@ function showLobby(screen) {
   $(focusId).focus({preventScroll:true});
 }
 function previousScreen() {
-  showLobby(view.lobby.dataset.screen==="arena"&&!arenaOnly?"fighters":"title");
+  showLobby(view.lobby.dataset.screen==="arena"?"fighters":"title");
 }
 function openHelp() {
   if(phase==="live"||phase==="count") pauseMatch();
@@ -3644,20 +3641,12 @@ document.querySelectorAll("[data-touch]").forEach(button=>{
 
 document.querySelectorAll("[data-menu-mode]").forEach(button=>button.addEventListener("click",()=>{
   mode=button.dataset.menuMode;
-  arenaOnly=false;
   selectedSide=0;
   showLobby("fighters");
 }));
 document.querySelectorAll("[data-screen-back]").forEach(button=>button.addEventListener("click",previousScreen));
 $("nextArena").addEventListener("click",()=>showLobby("arena"));
-$("chooseArena").addEventListener("click",()=>{
-  arenaOnly=true;
-  showLobby("arena");
-});
-$("playArena").addEventListener("click",()=>{
-  if(arenaOnly) showLobby("title");
-  else startMatch();
-});
+$("playArena").addEventListener("click",startMatch);
 $("pause").addEventListener("click",pauseMatch);
 $("again").addEventListener("click",()=>{if(phase==="paused") pauseMatch();else startMatch();});
 $("back").addEventListener("click",()=>showLobby("fighters"));
